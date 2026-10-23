@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<!--[if lt IE 7]>      <html class="no-js lt-ie9 lt-ie8 lt-ie7"> <![endif]-->
+<!--[if IE 7]>         <html class="no-js lt-ie9 lt-ie8"> <![endif]-->
+<!--[if IE 8]>         <html class="no-js lt-ie9"> <![endif]-->
+<!--[if gt IE 8]>      <html class="no-js"> <!--<![endif]-->
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <title></title>
+        <meta name="description" content>
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <link rel="stylesheet" href>
+    </head>
+    <body>
+        <h2>Axum Calculator</h2>
+        <input type="text" id="a">
+        <select id="op">
+            <option value="+">+</option>
+            <option value="-">-</option>
+            <option value="*">*</option>
+            <option value="/">/</option>
+        </select>
+        <input type="text" id="b">
+        <button onclick="calculate()">Calculate</button>
+        <div id="result">Result: -</div>
+        <script>
+        async function calculate() {
+            const a = parseFloat(document.getElementById('a').value);
+            const b = parseFloat(document.getElementById('b').value);
+            const op = document.getElementById('op').value;
+            const resultEl = document.getElementById('result');
+
+            if (isNaN(a) || isNaN(b)) {
+                resultEl.className = 'error';
+                resultEl.innerText = 'Please enter valid numbers';
+                return;
+            }
+
+            try {
+                const response = await fetch('/calculate', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ a, b, op })
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    resultEl.className = '';
+                    resultEl.innerText = `Result: ${data.result}`;
+                } else {
+                    resultEl.className = 'error';
+                    resultEl.innerText = `Error: ${data.error}`;
+                }
+            } catch (err) {
+                resultEl.className = 'error';
+                resultEl.innerText = 'Server request failed';
+            }
+        }
+        </script>
+    </body>
+</html>
