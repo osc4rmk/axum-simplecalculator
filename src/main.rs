@@ -12,8 +12,19 @@ async fn main() {
         .route("/", get(index_handler))
         .route("/calculate", post(calculate_handler));
 
-    let listener = tokio::net::TcpListener::bind("127.0.0.1:3000").await.unwrap();
-    println!("Server running at http://127.0.0.1:3000");
+    let port = std::env::var("PORT")
+        .unwrap_or_else(|_| "3000".to_string())
+        .parse::<u16>()
+        .expect("Invalid PORT");
+
+    let listener = tokio::net::TcpListener::bind(
+        format!("0.0.0.0:{port}")
+    )
+    .await
+    .unwrap();
+
+    println!("Server running on port {port}");
+
     axum::serve(listener, app).await.unwrap();
 }
 
@@ -24,7 +35,7 @@ async fn index_handler() -> impl IntoResponse {
             StatusCode::INTERNAL_SERVER_ERROR,
             "Error loading index.html file",
         )
-        .into_response(),
+            .into_response(),
     }
 }
 
@@ -56,15 +67,20 @@ async fn calculate_handler(
             if payload.b == 0.0 {
                 return Err((
                     StatusCode::BAD_REQUEST,
-                    Json(ErrorResponse { error: "Division by zero".to_string() }),
+                    Json(ErrorResponse {
+                        error: "Division by zero".to_string(),
+                    }),
                 ));
             }
+
             payload.a / payload.b
         }
         _ => {
             return Err((
                 StatusCode::BAD_REQUEST,
-                Json(ErrorResponse { error: "Invalid operator".to_string() }),
+                Json(ErrorResponse {
+                    error: "Invalid operator".to_string(),
+                }),
             ));
         }
     };
